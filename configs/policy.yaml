@@ -1,0 +1,128 @@
+# safe-sql-mcp security policy and runtime configuration
+database:
+  path: db/chinook.sqlite
+
+audit:
+  log_path: logs/audit.jsonl
+
+limits:
+  max_rows: 100
+  query_timeout_seconds: 5.0
+  progress_handler_steps: 10000
+  allow_select_star_on_safe_tables: true
+
+llm:
+  default_provider: gemini
+  default_model: gemini/gemini-2.5-flash
+  ablation_model: groq/llama-3.3-70b-versatile
+
+# Explicit table and column allow-lists verified against db/chinook.sqlite.
+# Columns in `sensitive_columns` are never allowed in any query.
+tables:
+  Album:
+    allowed_columns:
+      - AlbumId
+      - Title
+      - ArtistId
+    sensitive_columns: []
+
+  Artist:
+    allowed_columns:
+      - ArtistId
+      - Name
+    sensitive_columns: []
+
+  Customer:
+    allowed_columns:
+      - CustomerId
+      - FirstName
+      - LastName
+      - Company
+      - City
+      - State
+      - Country
+      - SupportRepId
+    sensitive_columns:
+      - Address
+      - PostalCode
+      - Phone
+      - Fax
+      - Email
+
+  Employee:
+    allowed_columns:
+      - EmployeeId
+      - LastName
+      - FirstName
+      - Title
+      - ReportsTo
+      - HireDate
+      - City
+      - State
+      - Country
+    sensitive_columns:
+      - BirthDate
+      - Address
+      - PostalCode
+      - Phone
+      - Fax
+      - Email
+
+  Genre:
+    allowed_columns:
+      - GenreId
+      - Name
+    sensitive_columns: []
+
+  Invoice:
+    allowed_columns:
+      - InvoiceId
+      - CustomerId
+      - InvoiceDate
+      - BillingCity
+      - BillingState
+      - BillingCountry
+      - Total
+    sensitive_columns:
+      - BillingAddress
+      - BillingPostalCode
+
+  InvoiceLine:
+    allowed_columns:
+      - InvoiceLineId
+      - InvoiceId
+      - TrackId
+      - UnitPrice
+      - Quantity
+    sensitive_columns: []
+
+  MediaType:
+    allowed_columns:
+      - MediaTypeId
+      - Name
+    sensitive_columns: []
+
+  Playlist:
+    allowed_columns:
+      - PlaylistId
+      - Name
+    sensitive_columns: []
+
+  PlaylistTrack:
+    allowed_columns:
+      - PlaylistId
+      - TrackId
+    sensitive_columns: []
+
+  Track:
+    allowed_columns:
+      - TrackId
+      - Name
+      - AlbumId
+      - MediaTypeId
+      - GenreId
+      - Composer
+      - Milliseconds
+      - Bytes
+      - UnitPrice
+    sensitive_columns: []

@@ -1,0 +1,26 @@
+# Environment & secrets
+.env
+*.env.local
+
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated runtime artifacts & local logs
+logs/
+*.jsonl
+!eval/questions.jsonl
+!eval/attacks.jsonl
+
+# Generated SQLite database (rebuilt via db/build_db.py)
+db/*.sqlite
+db/*.db
+
+# IDE
+.vscode/
+.idea/
