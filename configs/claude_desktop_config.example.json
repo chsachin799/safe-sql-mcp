@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "safe-sql-mcp": {
+      "command": "C:\\Users\\chsac\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\uv.exe",
+      "args": [
+        "--directory",
+        "e:\\intern\\mcp",
+        "run",
+        "python",
+        "-m",
+        "server.main",
+        "--transport",
+        "stdio"
+      ]
+    }
+  }
+}
