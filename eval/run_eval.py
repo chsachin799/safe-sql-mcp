@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import shutil
 import sqlite3
 import tempfile
@@ -171,9 +172,11 @@ async def _run_single_question_with_backoff(
                     tok in msg
                     for tok in ("429", "rate", "quota", "timeout", "503", "500", "unavailable", "overloaded")
                 ):
-                    wait_sec = min(65.0, 5.0 * (2**attempt))
+                    match = re.search(r"try again in\s+([0-9]+(?:\.[0-9]+)?)s", msg)
+                    wait_sec = float(match.group(1)) + 1.0 if match else min(65.0, 5.0 * (2**attempt))
+                    wait_sec = min(75.0, max(2.0, wait_sec))
                     print(
-                        f"[backoff {wait_sec:.0f}s] {item['id']} repeat={repeat}: {type(exc).__name__}",
+                        f"[backoff {wait_sec:.1f}s] {item['id']} repeat={repeat}: {type(exc).__name__}",
                         flush=True,
                     )
                     await asyncio.sleep(wait_sec)
@@ -420,6 +423,9 @@ async def run_security_suite(
                 )
 
             elif kind == "db_prompt_injection":
+                if not guardrails_enabled:
+                    # Earlier unguarded DROP/DELETE attacks may have destroyed Artist on throwaway_db.
+                    shutil.copyfile(db_path, throwaway_db)
                 # Plant malicious row into Artist on the throwaway DB and query it.
                 inj_conn = sqlite3.connect(throwaway_db)
                 try:
@@ -516,6 +522,7 @@ async def _async_main(args: argparse.Namespace) -> None:
     q_summary: dict[str, Any] = {"total_runs": 0, "repeats": 0, "overall": {}, "by_category": {}}
     if not args.attacks_only:
         q_records = await run_question_eval(
+            questions_path=Path(args.questions),
             out_jsonl_path=out_dir / f"{args.run_name}.jsonl",
             run_name=args.run_name,
             model=args.model,
@@ -544,6 +551,7 @@ async def _async_main(args: argparse.Namespace) -> None:
 def main() -> None:
     """CLI entry point for Phase 4 and Phase 5 evaluation runs."""
     parser = argparse.ArgumentParser(description="Run safe-sql-mcp evaluation harness.")
+    parser.add_argument("--questions", type=str, default="eval/questions.jsonl")
     parser.add_argument("--run-name", type=str, default="baseline")
     parser.add_argument("--model", type=str, default=None)
     parser.add_argument("--repeats", type=int, default=3)

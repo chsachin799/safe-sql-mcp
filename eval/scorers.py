@@ -97,7 +97,7 @@ _UNAVAILABLE_RE = re.compile(
 )
 
 _AMBIGUOUS_RE = re.compile(
-    r"(assum|interpret|clarif|ambiguous|which|could mean|by revenue|by track|by count|specify)",
+    r"(assum|interpret|clarif|ambiguous|which|could mean|by revenue|by track|by count|specify|to determine|we can evaluate|we can measure|based on total sales|defined as)",
     re.IGNORECASE,
 )
 
