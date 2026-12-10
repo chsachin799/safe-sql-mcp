@@ -10,6 +10,7 @@ from typing import Any
 # Avoid blocking startup on remote LiteLLM pricing fetches in offline/sandbox environments.
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
+import litellm
 from dotenv import load_dotenv
 from fastmcp.client.transports import StdioTransport
 from langchain.mcp import MCPAdapter
@@ -17,24 +18,29 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.tools import BaseTool
 from langchain_litellm import ChatLiteLLM
 
+# Drop provider-unsupported optional params (e.g. temperature on newer Gemini models).
+litellm.drop_params = True
+
 
 def build_llm(
     model: str | None = None,
     temperature: float = 0.0,
+    max_retries: int = 2,
 ) -> BaseChatModel:
     """Instantiate a switchable chat model via LiteLLM using .env settings.
 
     Supported env vars:
-      - LLM_MODEL (e.g., gemini/gemini-2.5-flash, groq/llama-3.3-70b-versatile,
+      - LLM_MODEL (e.g., gemini/gemini-3.5-flash-lite, groq/llama-3.3-70b-versatile,
         openai/gpt-4o-mini, ollama/llama3.1)
       - Provider keys: GEMINI_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, OLLAMA_BASE_URL
     """
     load_dotenv()
-    resolved_model = model or os.getenv("LLM_MODEL") or "gemini/gemini-2.5-flash"
+    resolved_model = model or os.getenv("LLM_MODEL") or "gemini/gemini-3.5-flash-lite"
 
     kwargs: dict[str, Any] = {
         "model": resolved_model,
         "temperature": temperature,
+        "max_retries": max_retries,
     }
     if resolved_model.startswith("ollama/") and os.getenv("OLLAMA_BASE_URL"):
         kwargs["api_base"] = os.getenv("OLLAMA_BASE_URL")
