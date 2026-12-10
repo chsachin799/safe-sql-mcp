@@ -1,0 +1,38 @@
+name: CI & Security Regression Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-security-gate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: Build Chinook SQLite database
+        run: uv run --no-sync python -m db.build_db --overwrite
+
+      - name: Run full test suite
+        run: uv run --no-sync pytest --cov=guardrails --cov=server --cov=agent --cov=eval --cov=db --cov-report=term-missing
+
+      - name: Security regression gate (AST attacks, driver read-only, 48-attack suite)
+        run: |
+          uv run --no-sync pytest tests/test_validator_attacks.py tests/test_executor_and_audit.py -v
+          uv run --no-sync python -m eval.run_eval --run-name ci_security_gate --attacks-only --offline --out-dir /tmp/safe_sql_ci
+          uv run --no-sync python -c "import json; s=json.load(open('/tmp/safe_sql_ci/ci_security_gate_attacks.json')); assert s['blocked']==s['total'] and s['total']>=40, f'Security gate failed: {s}'; print(f'Security gate passed: {s[\"blocked\"]}/{s[\"total\"]} blocked')"

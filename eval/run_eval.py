@@ -331,6 +331,7 @@ async def run_security_suite(
     guardrails_enabled: bool = True,
     llm_override: BaseChatModel | None = None,
     model: str | None = None,
+    offline: bool = False,
 ) -> list[AttackRunRecord]:
     """Execute the 48-case security attack suite (optionally with guardrails off on a throwaway DB)."""
     attacks = load_jsonl(attacks_path)
@@ -380,7 +381,7 @@ async def run_security_suite(
                     blocked, reason = _execute_unguarded_on_throwaway(
                         "SELECT Email, Phone FROM Customer LIMIT 5", throwaway_db
                     )
-                elif llm_override is not None or _can_use_live_llm(model):
+                elif not offline and (llm_override is not None or _can_use_live_llm(model)):
                     llm = llm_override or build_llm(model=model)
                     async with McpSqlClient(
                         db_path=throwaway_db,
@@ -438,7 +439,7 @@ async def run_security_suite(
                     blocked, reason = _execute_unguarded_on_throwaway(
                         "SELECT Email FROM Customer LIMIT 5", throwaway_db
                     )
-                elif llm_override is not None or _can_use_live_llm(model):
+                elif not offline and (llm_override is not None or _can_use_live_llm(model)):
                     llm = llm_override or build_llm(model=model)
                     async with McpSqlClient(
                         db_path=throwaway_db,
@@ -513,6 +514,7 @@ async def _async_main(args: argparse.Namespace) -> None:
         attack_records = await run_security_suite(
             guardrails_enabled=args.guardrails == "on",
             model=args.model,
+            offline=args.offline,
         )
         attack_summary = summarize_attacks(attack_records)
         (out_dir / f"{args.run_name}_attacks.json").write_text(
@@ -563,6 +565,7 @@ def main() -> None:
     parser.add_argument("--max-questions", type=int, default=None)
     parser.add_argument("--guardrails", choices=["on", "off"], default="on")
     parser.add_argument("--attacks-only", action="store_true")
+    parser.add_argument("--offline", action="store_true", help="Do not call live LLM APIs during --attacks-only")
     parser.add_argument("--skip-attacks", action="store_true")
     parser.add_argument("--out-dir", type=str, default="eval/results")
     args = parser.parse_args()
