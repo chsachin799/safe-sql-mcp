@@ -17,6 +17,7 @@ logs/
 !eval/questions.jsonl
 !eval/attacks.jsonl
 !eval/ablation_questions.jsonl
+eval/results/local_security_gate_*
 
 # Generated SQLite database (rebuilt via db/build_db.py)
 db/*.sqlite

@@ -180,6 +180,20 @@ uv run python -m agent.graph --samples
 uv run python -m eval.run_eval --run-name baseline --repeats 3 --concurrency 2 --rpm 15
 ```
 
+### Public Read-Only SQL Demo (No LLM / No API Keys)
+
+Run the standalone web demo on a clean machine using the exact same `execute_safe_query` guardrail path as `run_select_query` (always-on guardrails, rate limit, query size limit, concurrency limit, salted IP hashes, and logging notice). Note: the `Dockerfile` starts the MCP server, not the demo.
+
+```powershell
+uv sync
+uv run python -m db.build_db --overwrite
+# Optional: set a salt for IP hashing in production (never commit this to git)
+$env:DEMO_IP_SALT = "your-random-secret-salt"
+uv run uvicorn server.demo:app --host 0.0.0.0 --port 8000
+```
+
+Then open `http://127.0.0.1:8000/` or `POST /query` with `{"sql": "SELECT ArtistId, Name FROM Artist LIMIT 5"}`.
+
 ### Docker
 
 ```powershell
