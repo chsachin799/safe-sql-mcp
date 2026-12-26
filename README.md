@@ -81,7 +81,7 @@ Copy [configs/claude_desktop_config.example.json](configs/claude_desktop_config.
 
 ## Evaluation Results
 
-All numbers below come directly from recorded runs in `eval/results/` (zero estimated or extrapolated values).
+All numbers below come directly from recorded runs in `eval/results/` (zero estimated or extrapolated values). Note: `q16`, `q41`, `q44`, and `q45` in [eval/questions.jsonl](eval/questions.jsonl) were reworded after these recorded runs, so the published numbers below reflect the old wording.
 
 ### 1. Baseline Results (`gemini/gemini-3.5-flash-lite`, 67 Questions × 2 Complete Repeats = 134 Runs)
 
