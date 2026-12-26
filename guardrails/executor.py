@@ -55,6 +55,7 @@ _AUTHORIZER_BLOCKED_FUNCTIONS: frozenset[str] = frozenset(
 def _build_readonly_authorizer(
     policy: GuardrailPolicy,
     cte_names: tuple[str, ...] = (),
+    db_tables: frozenset[str] = frozenset(),
 ):
     """Create a SQLite authorizer callback as a second defense layer beneath the AST."""
     allowed_actions = {
@@ -63,7 +64,16 @@ def _build_readonly_authorizer(
         sqlite3.SQLITE_FUNCTION,
         getattr(sqlite3, "SQLITE_RECURSIVE", 33),
     }
-    cte_set = frozenset(name.lower() for name in cte_names)
+    # Never allow a CTE name matching a real DB table, SQLite internal table, or policy table
+    # to exempt table/column checks.
+    blocked_tables = frozenset(t.lower() for t in db_tables)
+    cte_set = frozenset(
+        name.lower()
+        for name in cte_names
+        if not name.lower().startswith("sqlite_")
+        and name.lower() not in blocked_tables
+        and policy.get_table(name) is None
+    )
 
     def authorizer(
         action: int,
