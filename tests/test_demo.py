@@ -152,22 +152,19 @@ def test_demo_spoofed_xff_cannot_bypass_rate_limit(tmp_path: Path) -> None:
 
 
 def test_demo_render_uses_cf_connecting_ip_with_fallback(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("DEMO_TRUST_PROXY", "render")
     client, audit_path = _make_client(tmp_path, rate_limit_requests=5, rate_limit_window_seconds=60.0)
 
-    with caplog.at_level("INFO", logger="safe_sql_demo"):
-        r1 = client.post("/query", json={"sql": "SELECT 1"}, headers={"CF-Connecting-IP": "198.51.100.1"})
-        r2 = client.post("/query", json={"sql": "SELECT 1"}, headers={"CF-Connecting-IP": "203.0.113.2"})
-        r3 = client.post("/query", json={"sql": "SELECT 1"})
+    r1 = client.post("/query", json={"sql": "SELECT 1"}, headers={"CF-Connecting-IP": "198.51.100.1"})
+    r2 = client.post("/query", json={"sql": "SELECT 1"}, headers={"CF-Connecting-IP": "203.0.113.2"})
+    r3 = client.post("/query", json={"sql": "SELECT 1"})
 
     assert (r1.status_code, r2.status_code, r3.status_code) == (200, 200, 200)
     records = [json.loads(line) for line in audit_path.read_text(encoding="utf-8").splitlines()]
     assert records[0]["who"] != records[1]["who"]
     assert records[2]["who"] != records[0]["who"]
-    assert "198.51.100.1" not in caplog.text
-    assert "203.0.113.2" not in caplog.text
 
 
 def test_demo_size_limit_rejects_oversized_content_length(tmp_path: Path) -> None:

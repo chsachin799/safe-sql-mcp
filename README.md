@@ -182,6 +182,8 @@ uv run python -m eval.run_eval --run-name baseline --repeats 3 --concurrency 2 -
 
 ### Public Read-Only SQL Demo (No LLM / No API Keys)
 
+- **Live Demo:** [Safe SQL MCP — Read-Only Demo](https://safe-sql-mcp.onrender.com/) *(hosted on Render's free tier; may take ~30–60s to wake up after inactivity)*
+
 Run the standalone web demo on a clean machine using the exact same `execute_safe_query` guardrail path as `run_select_query` (always-on guardrails, rate limit, query size limit, concurrency limit, salted IP hashes, and logging notice). Note: the `Dockerfile` starts the MCP server, not the demo.
 
 ```powershell

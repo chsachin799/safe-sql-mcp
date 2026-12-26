@@ -6,7 +6,6 @@ import asyncio
 import hashlib
 import hmac
 import json
-import logging
 import os
 import secrets
 import time
@@ -33,12 +32,6 @@ RATE_LIMIT_WINDOW_SECONDS = 60.0
 MAX_CONCURRENT_QUERIES = 4
 
 _PROCESS_SALT = secrets.token_hex(32)
-logger = logging.getLogger("safe_sql_demo")
-if not logger.handlers:
-    _handler = logging.StreamHandler()
-    _handler.setFormatter(logging.Formatter("%(levelname)s:%(name)s:%(message)s"))
-    logger.addHandler(_handler)
-logger.setLevel(logging.INFO)
 
 
 def _get_ip_salt() -> str:
@@ -196,7 +189,6 @@ def create_demo_app(config: DemoConfig | None = None) -> Starlette:
     async def query_endpoint(request: Request) -> JSONResponse:
         client_ip = get_client_ip(request)
         ip_hash = hash_client_ip(client_ip)
-        logger.info("demo_client_ip_hash=%s", ip_hash)
 
         if not limiter.allow(ip_hash):
             return JSONResponse(
