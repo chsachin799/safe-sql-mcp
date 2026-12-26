@@ -1,10 +1,10 @@
 {
   "mcpServers": {
     "safe-sql-mcp": {
-      "command": "C:\\Users\\chsac\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\uv.exe",
+      "command": "uv",
       "args": [
         "--directory",
-        "e:\\intern\\mcp",
+        "<PATH_TO_REPO>",
         "run",
         "python",
         "-m",

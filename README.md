@@ -55,16 +55,16 @@ flowchart LR
 
 ## Connecting to Claude Desktop (Windows)
 
-Copy [configs/claude_desktop_config.example.json](configs/claude_desktop_config.example.json) into `%APPDATA%\Claude\claude_desktop_config.json` (**Claude Desktop → Settings → Developer → Edit Config**), then fully quit Claude Desktop from the system tray and reopen it:
+Copy [configs/claude_desktop_config.example.json](configs/claude_desktop_config.example.json) into `%APPDATA%\Claude\claude_desktop_config.json` (**Claude Desktop → Settings → Developer → Edit Config**), replace `<PATH_TO_REPO>` with your local clone path (and if `uv` is not on `PATH`, set `"command"` to your full `uv.exe` path), then fully quit Claude Desktop from the system tray and reopen it:
 
 ```json
 {
   "mcpServers": {
     "safe-sql-mcp": {
-      "command": "C:\\Users\\chsac\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\uv.exe",
+      "command": "uv",
       "args": [
         "--directory",
-        "e:\\intern\\mcp",
+        "<PATH_TO_REPO>",
         "run",
         "python",
         "-m",

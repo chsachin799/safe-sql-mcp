@@ -32,7 +32,7 @@ This guide provides step-by-step instructions for setting up, running, and utili
 
 ### Step 1: Navigate to Workspace
 ```powershell
-cd e:\intern\mcp
+cd <PATH_TO_REPO>
 ```
 
 ### Step 2: Install Dependencies & Build Database
@@ -89,10 +89,10 @@ uv run python -m server.main --transport streamable-http
 {
   "mcpServers": {
     "safe-sql-mcp": {
-      "command": "C:\\Users\\chsac\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\uv.exe",
+      "command": "uv",
       "args": [
         "--directory",
-        "e:\\intern\\mcp",
+        "<PATH_TO_REPO>",
         "run",
         "python",
         "-m",
