@@ -131,3 +131,39 @@ def test_authorizer_allows_legitimate_ctes(cte_names: tuple[str, ...], sql: str)
         assert len(rows) > 0
     finally:
         conn.close()
+
+
+def test_execute_safe_query_blocks_cte_shadowing_unlisted_db_table(
+    tmp_path, monkeypatch
+) -> None:
+    """Public executor must block CTEs shadowing a real DB table not listed in policy."""
+    from pathlib import Path
+    from types import SimpleNamespace
+    from guardrails.audit import AuditLogger
+    from guardrails.executor import execute_safe_query
+
+    db_file = tmp_path / "unlisted.sqlite"
+    setup_conn = sqlite3.connect(db_file)
+    setup_conn.execute("CREATE TABLE SecretTable (secret TEXT)")
+    setup_conn.execute("INSERT INTO SecretTable VALUES ('top-secret-value')")
+    setup_conn.commit()
+    setup_conn.close()
+
+    policy = load_policy("configs/policy.yaml")
+    audit = AuditLogger(tmp_path / "audit.jsonl")
+    sql = "WITH SecretTable AS (SELECT secret FROM main.SecretTable) SELECT secret FROM SecretTable"
+
+    # Simulate sqlglot bypass so execute_safe_query's own authorizer + catalog check is tested.
+    monkeypatch.setattr(
+        "guardrails.executor.validate_sql",
+        lambda _sql, _policy: SimpleNamespace(
+            allowed=True,
+            reason="simulated_bypass",
+            normalized_sql=sql,
+            limit_clamped=False,
+            cte_names=("SecretTable",),
+        ),
+    )
+
+    res = execute_safe_query(sql, policy, audit, db_path=Path(db_file), who="test")
+    assert not res.allowed and not res.rows, f"Unlisted table leaked: {res.rows}"

@@ -172,7 +172,20 @@ def execute_safe_query(
 
     try:
         conn = open_readonly_connection(target_db)
-        conn.set_authorizer(_build_readonly_authorizer(policy, cte_names=validation.cte_names))
+        db_tables = frozenset(
+            row[0]
+            for row in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"
+            ).fetchall()
+            if isinstance(row[0], str)
+        )
+        conn.set_authorizer(
+            _build_readonly_authorizer(
+                policy,
+                cte_names=validation.cte_names,
+                db_tables=db_tables,
+            )
+        )
 
         deadline = start + timeout_sec
 
