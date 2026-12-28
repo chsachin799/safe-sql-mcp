@@ -150,7 +150,7 @@ All numbers below come directly from recorded runs in `eval/results/` (zero esti
 
 - Single database schema (Chinook, 11 tables) and SQLite SQL dialect only.
 - Evaluation ran against free-tier endpoints (`gemini/gemini-3.5-flash-lite` 500 RPD cap paused Repeat 3 at 5/67; `groq/openai/gpt-oss-120b` 8,000 TPM cap required RPM pacing and limited Phase 5 ablations to a 21-question stratified subset).
-- Gold answers in [eval/questions.jsonl](eval/questions.jsonl) are marked `"reviewed": false` pending human review.
+- Gold answers in [eval/questions.jsonl](eval/questions.jsonl) were AI-checked, not human-reviewed, and remain marked `"reviewed": false`.
 
 ---
 
